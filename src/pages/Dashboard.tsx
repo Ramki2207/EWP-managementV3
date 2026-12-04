@@ -1842,7 +1842,8 @@ const Dashboard = () => {
             <thead>
               <tr className="border-b border-gray-700">
                 <th className="table-header text-left">Projectnummer</th>
-                <th className="table-header text-left">Datum</th>
+                <th className="table-header text-left">Verwachte leverdatum</th>
+                <th className="table-header text-left">Voorcalculatorische uren</th>
                 <th className="table-header text-left">Klant</th>
                 <th className="table-header text-left">Aangemaakt door</th>
                 <th className="table-header text-left">Locatie</th>
@@ -1879,8 +1880,30 @@ const Dashboard = () => {
                       <span className="font-medium text-blue-400">{project.project_number}</span>
                     </div>
                   </td>
-                  <td className="py-4 text-gray-300">
-                    {new Date(project.date).toLocaleDateString('nl-NL')}
+                  <td className="py-4 text-gray-300 whitespace-nowrap">
+                    {project.expected_delivery_date
+                      ? new Date(project.expected_delivery_date).toLocaleDateString('nl-NL')
+                      : '-'}
+                  </td>
+                  <td className="py-4">
+                    {(() => {
+                      const verdelers = project.distributors || [];
+                      const withHours = verdelers.filter((v: any) => Number(v.expected_hours) > 0);
+                      if (withHours.length === 0) return <span className="text-gray-500">-</span>;
+                      const total = withHours.reduce((sum: number, v: any) => sum + Number(v.expected_hours), 0);
+                      const missing = verdelers.length - withHours.length;
+                      return (
+                        <div className="whitespace-nowrap">
+                          <span className="font-medium text-gray-200">{total.toLocaleString('nl-NL')} uur</span>
+                          {verdelers.length > 1 && (
+                            <p className="text-xs text-gray-400">verdeeld over {verdelers.length} verdelers</p>
+                          )}
+                          {missing > 0 && verdelers.length > 1 && (
+                            <p className="text-xs text-amber-400">{missing} zonder uren</p>
+                          )}
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="py-4 text-gray-300">
                     {project.client || '-'}
