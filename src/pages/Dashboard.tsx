@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Search, Plus, LogOut, HelpCircle, FolderOpen, Upload, AlertCircle, CheckCircle2, Clock, Trash2, Filter, Calendar, X, TrendingUp, BarChart3, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
+import { Bell, Search, Plus, LogOut, HelpCircle, FolderOpen, Upload, AlertCircle, CheckCircle2, Clock, Trash2, Filter, Calendar, X, TrendingUp, BarChart3, ChevronLeft, ChevronRight, FileText, Archive, Wrench } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { supabase, dataService } from '../lib/supabase';
 import { ProjectLock, projectLockManager } from '../lib/projectLocks';
 import ProjectLockStatus from '../components/ProjectLockStatus';
 import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
-import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus } from '../types/userRoles';
+import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus, canArchiveProjects } from '../types/userRoles';
 import ProjectLockBanner from '../components/ProjectLockBanner';
 import ProjectDeleteConfirmation from '../components/ProjectDeleteConfirmation';
 import HoursTrafficLight from '../components/HoursTrafficLight';
@@ -35,6 +35,8 @@ interface Project {
   created_at: string;
   client?: string;
   location?: string;
+  expected_delivery_date?: string | null;
+  afgerond_at?: string | null;
   distributors?: any[];
 }
 
@@ -82,6 +84,8 @@ const Dashboard = () => {
   const [projectLocks, setProjectLocks] = useState<ProjectLock[]>([]);
   const [projectToDelete, setProjectToDelete] = useState<Project | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [projectToArchive, setProjectToArchive] = useState<Project | null>(null);
+  const [isArchiving, setIsArchiving] = useState(false);
   const [pendingApprovals, setPendingApprovals] = useState<any[]>([]);
   const [pendingProjectApprovals, setPendingProjectApprovals] = useState<any[]>([]);
   const [approvalsLoaded, setApprovalsLoaded] = useState(false);
@@ -856,6 +860,22 @@ const Dashboard = () => {
     setProjectToDelete(null);
   };
 
+  const handleConfirmArchive = async () => {
+    if (!projectToArchive || !currentUser?.id) return;
+    try {
+      setIsArchiving(true);
+      await dataService.afrondenProjects([projectToArchive.id], currentUser.id);
+      setProjects(projects.filter(project => project.id !== projectToArchive.id));
+      toast.success(`Project ${projectToArchive.project_number} is verplaatst naar Historie`);
+      setProjectToArchive(null);
+    } catch (error) {
+      console.error('Error archiving project:', error);
+      toast.error('Project kon niet worden afgerond');
+    } finally {
+      setIsArchiving(false);
+    }
+  };
+
   const getDateRange = (filter: string) => {
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -879,6 +899,8 @@ const Dashboard = () => {
 
   const applyFilters = (projectList: Project[]) => {
     return projectList.filter(project => {
+      if (canArchiveProjects(currentUser?.username) && (project as any).afgerond_at) return false;
+
       // SPECIAL CASE: Mohammed Al Hegazi must always see PM25-173
       if (currentUser?.username === 'Mohammed Al Hegazi' && project.project_number === 'PM25-173') {
         console.log(`🔧 DASHBOARD APPLY FILTERS: ⭐ FORCING project ${project.project_number} to show for ${currentUser.username} - SPECIAL OVERRIDE`);
@@ -920,7 +942,12 @@ const Dashboard = () => {
     });
   };
 
-  let filteredProjects = applyFilters(projects);
+  let filteredProjects = applyFilters(projects).sort((a, b) => {
+    const aDate = a.expected_delivery_date ? new Date(a.expected_delivery_date).getTime() : Infinity;
+    const bDate = b.expected_delivery_date ? new Date(b.expected_delivery_date).getTime() : Infinity;
+    if (aDate === bDate) return 0;
+    return aDate < bDate ? -1 : 1;
+  });
 
   if (currentUser?.username === 'Mohammed Al Hegazi') {
     filteredProjects = [...filteredProjects].sort((a, b) => {
@@ -1844,6 +1871,7 @@ const Dashboard = () => {
                 <th className="table-header text-left">Projectnummer</th>
                 <th className="table-header text-left">Verwachte leverdatum</th>
                 <th className="table-header text-left">Voorcalculatorische uren</th>
+                <th className="table-header text-left">Toegewezen monteur</th>
                 <th className="table-header text-left">Klant</th>
                 <th className="table-header text-left">Aangemaakt door</th>
                 <th className="table-header text-left">Locatie</th>
@@ -1905,6 +1933,29 @@ const Dashboard = () => {
                       );
                     })()}
                   </td>
+                  <td className="py-4">
+                    {(() => {
+                      const verdelers = project.distributors || [];
+                      if (verdelers.length === 0) return <span className="text-gray-500">-</span>;
+                      const assigned = verdelers.filter((v: any) => v.toegewezen_monteur && String(v.toegewezen_monteur).trim()).length;
+                      const style = assigned === 0
+                        ? 'bg-gray-500/15 text-gray-400'
+                        : assigned === verdelers.length
+                          ? 'bg-green-500/15 text-green-400'
+                          : 'bg-amber-500/15 text-amber-400';
+                      const label = assigned === 0
+                        ? 'Geen monteur'
+                        : verdelers.length === 1
+                          ? 'Toegewezen'
+                          : `${assigned} van ${verdelers.length} verdelers`;
+                      return (
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap ${style}`}>
+                          <Wrench size={12} />
+                          {label}
+                        </span>
+                      );
+                    })()}
+                  </td>
                   <td className="py-4 text-gray-300">
                     {project.client || '-'}
                   </td>
@@ -1949,6 +2000,21 @@ const Dashboard = () => {
                   </td>
                   <td className="py-4 text-right">
                     <div className="flex items-center justify-end space-x-2">
+                      {canArchiveProjects(currentUser?.username) && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!isProjectLocked(project.id)) setProjectToArchive(project);
+                          }}
+                          className={`p-2 bg-[#2A303C] rounded-lg transition-colors group ${
+                            isProjectLocked(project.id) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-green-500/20'
+                          }`}
+                          title="Afronden en naar Historie"
+                          disabled={isProjectLocked(project.id)}
+                        >
+                          <Archive size={16} className="text-gray-400 group-hover:text-green-400" />
+                        </button>
+                      )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -2928,6 +2994,36 @@ const Dashboard = () => {
           onCancel={handleCancelDelete}
           isDeleting={isDeleting}
         />
+      )}
+
+      {projectToArchive && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-[#1E2530] rounded-2xl p-6 w-full max-w-md shadow-2xl border border-gray-700">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 bg-green-500/20 rounded-lg">
+                <Archive size={20} className="text-green-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-white">Project afronden</h3>
+            </div>
+            <p className="text-gray-300 mb-2">
+              Project <span className="font-semibold text-blue-400">{projectToArchive.project_number}</span>
+              {projectToArchive.client ? ` (${projectToArchive.client})` : ''} en alle verdelers krijgen de status Opgeleverd.
+            </p>
+            <p className="text-sm text-gray-400 mb-6">Het project verdwijnt uit je overzicht en is daarna terug te vinden op de pagina Historie.</p>
+            <div className="flex justify-end gap-3">
+              <button onClick={() => setProjectToArchive(null)} className="btn-secondary" disabled={isArchiving}>
+                Annuleren
+              </button>
+              <button
+                onClick={handleConfirmArchive}
+                disabled={isArchiving}
+                className="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white font-medium transition-colors disabled:opacity-60"
+              >
+                {isArchiving ? 'Bezig...' : 'Afronden'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* User Workload Detail Modal */}

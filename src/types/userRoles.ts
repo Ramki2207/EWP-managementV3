@@ -399,6 +399,6 @@ const LOGISTIEK_TESTEN_VIEWERS = ['Alec Werkhoven'];
 export const getLogistiekVisibleStatuses = (username?: string): string[] =>
   username && LOGISTIEK_TESTEN_VIEWERS.includes(username) ? ['Levering', 'Testen'] : ['Levering'];
 
-const PROJECT_ARCHIVE_USERS = ['Kevin Rombout'];
+const PROJECT_ARCHIVE_USERS = ['Kevin Rombout', 'Patrick Herman', 'Stefano de Weger', 'Lysander Koenraadt'];
 export const canArchiveProjects = (username?: string): boolean =>
   !!username && PROJECT_ARCHIVE_USERS.includes(username);
