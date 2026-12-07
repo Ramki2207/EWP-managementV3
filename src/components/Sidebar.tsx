@@ -143,7 +143,7 @@ const Sidebar = () => {
     }
 
     // Special access for specific users to worksheets (Personeelsbeheer)
-    if (['Annemieke', 'Sylvia Guth'].includes(currentUser.username) && module === 'worksheets') {
+    if (['Annemieke', 'Sylvia Guth', 'Kevin Rombout'].includes(currentUser.username) && module === 'worksheets') {
       return true;
     }
 
