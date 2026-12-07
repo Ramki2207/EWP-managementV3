@@ -231,19 +231,31 @@ const SYNTESS_COLUMN_WIDTHS = [
   8, 8, 16, 12, 12, 12, 20, 34, 12, 6, 8, 11, 10, 18, 12,
 ].map(wch => ({ wch }));
 
-const SYNTESS_EMPLOYEE_NAMES: Record<string, string> = {
-  'Marco': 'Kokshoorn M.L.',
-  'Marco Kokshoorn': 'Kokshoorn M.L.',
-  'Roy Krieg': 'Krieg R.M.',
-  'Stefan Vink': 'Vink S.',
-  'firat': 'Chasan F.',
-  'Perry': 'Soest P  van',
-  'Peter Visser': 'Visser P.F.',
-  'Ronald': 'Hoogenraad R.',
-  'Ricardo': 'Bolleboom R.',
+const SYNTESS_EMPLOYEE_CODES: Record<string, string> = {
+  'Ronald': '1BM02',
+  'Marco': '1BM06',
+  'Marco Kokshoorn': '1BM06',
+  'Stefan Vink': '1BM07',
+  'Peter Vermeer': '1BM08',
+  'Ricardo': '1BM14',
+  'Roy Krieg': '1BM17',
+  'Peter Visser': '1BM24',
+  'firat': '1BM26',
+  'Kevin Rombout': '1BM38',
+  'Michel de Ruiter': '2BM28',
+  'Perry': '2BM36',
+  'Chris Louwrier': '2BM37',
+  'Patrick Herman': '3BM30',
+  'Alec Werkhoven': '3BM33',
+  'Magazijn': '3BM47',
+  'Stefano de Weger': '4BM29',
+  'Kevin van Veen': '4BM40',
+  'Arjan Struik': '4BM41',
 };
 
-const toSyntessEmployeeName = (username: string) => SYNTESS_EMPLOYEE_NAMES[username] || username;
+export const getSyntessEmployeeCode = (username: string): string | undefined => SYNTESS_EMPLOYEE_CODES[username];
+
+const toSyntessMedewerker = (username: string) => SYNTESS_EMPLOYEE_CODES[username] || username;
 
 const PROJECT_NUMBER_PATTERN = /^\d?[A-Z]{1,2}\d{5,6}$/;
 
@@ -266,7 +278,7 @@ const splitProjectAndKast = (entry: WeekstaatEntry): { project: string; kastnaam
 };
 
 const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
-  const rows: { sortKey: number; values: (string | number)[] }[] = [];
+  const rows: { sortKey: number; medewerker: string; values: (string | number)[] }[] = [];
 
   weekstaten.forEach(weekstaat => {
     weekstaat.entries.forEach(entry => {
@@ -289,11 +301,13 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
           const code = SYNTESS_CODE_MAP[taak];
           const isProjectHours = code.ksoort === '5510';
           const { project, kastnaam } = isProjectHours ? splitProjectAndKast(entry) : { project: '', kastnaam: '' };
+          const medewerker = toSyntessMedewerker(weekstaat.username);
           rows.push({
             sortKey: date.getTime(),
+            medewerker,
             values: [
               parseFloat(realHours.toFixed(2)), '', project ? (kastnaam || '1') : '', formattedDate,
-              '', code.ksoort, toSyntessEmployeeName(weekstaat.username), code.omschrijving,
+              '', code.ksoort, medewerker, code.omschrijving,
               project, taak, '', code.tariefsoort, '', '', '',
             ],
           });
@@ -302,7 +316,9 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
     });
   });
 
-  return rows.sort((a, b) => a.sortKey - b.sortKey).map(row => row.values);
+  return rows
+    .sort((a, b) => a.sortKey - b.sortKey || a.medewerker.localeCompare(b.medewerker))
+    .map(row => row.values);
 };
 
 const downloadSyntessFile = (weekstaten: WeekstaatWithEntries[], filename: string) => {
@@ -326,6 +342,10 @@ export const exportWeekstaatToSyntess = (weekstaat: WeekstaatWithEntries) => {
     [weekstaat],
     `Syntess_${weekstaat.username}_Week${weekstaat.week_number}_${weekstaat.year}.xlsx`
   );
+};
+
+export const exportCombinedWeekstatenToSyntess = (weekstaten: WeekstaatWithEntries[], filename: string) => {
+  downloadSyntessFile(weekstaten, filename);
 };
 
 export const exportMultipleWeekstatenToSyntess = (weekstaten: WeekstaatWithEntries[]) => {

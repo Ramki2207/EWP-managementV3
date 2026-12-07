@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { Calendar as CalendarIcon, Check, X, Users, FileText, Umbrella, Sun, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Clock, Eye, XCircle, CheckCircle, Download, Filter, Printer } from 'lucide-react';
-import { exportWeekstaatToSyntess, exportMultipleWeekstatenToSyntess } from '../lib/excelExport';
+import SyntessExportTab from '../components/SyntessExportTab';
 import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
 import { AVAILABLE_LOCATIONS } from '../types/userRoles';
 import { useLocationFilter } from '../contexts/LocationFilterContext';
@@ -72,15 +72,7 @@ export default function Personeelsbeheer() {
     year: ''
   });
   const [locationFilter, setLocationFilter] = useState<'all' | 'utrecht' | 'denhaag'>('all');
-  const [syntessFilters, setSyntessFilters] = useState({
-    employee: '',
-    week: '',
-    year: new Date().getFullYear().toString(),
-    status: '',
-    location: '' as '' | 'utrecht' | 'denhaag'
-  });
   const [syntessWeekstaten, setSyntessWeekstaten] = useState<any[]>([]);
-  const [selectedSyntessWeekstaten, setSelectedSyntessWeekstaten] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     loadUsers();
@@ -804,22 +796,6 @@ export default function Personeelsbeheer() {
     verlof: leaveRequests.filter(r => r.status === 'pending').length,
     vakantie: vacationRequests.filter(r => r.status === 'pending').length
   };
-
-  const filteredSyntessWeekstaten = syntessWeekstaten.filter(weekstaat => {
-    if (syntessFilters.employee && weekstaat.user_id !== syntessFilters.employee) return false;
-    if (syntessFilters.status && weekstaat.status !== syntessFilters.status) return false;
-    if (syntessFilters.week && weekstaat.week_number !== parseInt(syntessFilters.week)) return false;
-    if (syntessFilters.year && weekstaat.year !== parseInt(syntessFilters.year)) return false;
-    if (syntessFilters.location) {
-      const userLocations: string[] = weekstaat.user?.assigned_locations || [];
-      if (syntessFilters.location === 'utrecht') {
-        if (!userLocations.some((loc: string) => loc.toLowerCase().includes('leerdam'))) return false;
-      } else if (syntessFilters.location === 'denhaag') {
-        if (!userLocations.some((loc: string) => loc.toLowerCase().includes('naaldwijk'))) return false;
-      }
-    }
-    return true;
-  });
 
   return (
     <div className="page-container max-w-[1800px] mx-auto">
@@ -2214,251 +2190,13 @@ export default function Personeelsbeheer() {
 
       {/* SYNTESS EXPORT TAB */}
       {activeTab === 'syntess' && (
-        <div className="space-y-6">
-          {/* Filters */}
-          <div className="card p-6">
-            <div className="flex items-center space-x-2 mb-4">
-              <Filter className="w-5 h-5 text-purple-400" />
-              <h2 className="text-xl font-semibold text-white">Filters</h2>
-            </div>
-            <div className="flex space-x-2 mb-4">
-              <button
-                onClick={() => setSyntessFilters({ ...syntessFilters, location: syntessFilters.location === 'utrecht' ? '' : 'utrecht' })}
-                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                  syntessFilters.location === 'utrecht'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`}
-              >
-                Utrecht
-              </button>
-              <button
-                onClick={() => setSyntessFilters({ ...syntessFilters, location: syntessFilters.location === 'denhaag' ? '' : 'denhaag' })}
-                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-                  syntessFilters.location === 'denhaag'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`}
-              >
-                Den Haag
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Medewerker
-                </label>
-                <select
-                  value={syntessFilters.employee}
-                  onChange={(e) => setSyntessFilters({ ...syntessFilters, employee: e.target.value })}
-                  className="input-field w-full"
-                >
-                  <option value="">Alle medewerkers</option>
-                  {users.map(user => (
-                    <option key={user.id} value={user.id}>{user.username}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Jaar
-                </label>
-                <select
-                  value={syntessFilters.year}
-                  onChange={(e) => setSyntessFilters({ ...syntessFilters, year: e.target.value })}
-                  className="input-field w-full"
-                >
-                  {[...Array(5)].map((_, i) => {
-                    const year = new Date().getFullYear() - i;
-                    return <option key={year} value={year}>{year}</option>;
-                  })}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Week
-                </label>
-                <input
-                  type="number"
-                  min="1"
-                  max="53"
-                  value={syntessFilters.week}
-                  onChange={(e) => setSyntessFilters({ ...syntessFilters, week: e.target.value })}
-                  placeholder="Alle weken"
-                  className="input-field w-full"
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-gray-400 mb-2">
-                  Status
-                </label>
-                <select
-                  value={syntessFilters.status}
-                  onChange={(e) => setSyntessFilters({ ...syntessFilters, status: e.target.value })}
-                  className="input-field w-full"
-                >
-                  <option value="">Alle statussen</option>
-                  <option value="draft">Concept</option>
-                  <option value="submitted">Ingediend</option>
-                  <option value="approved">Goedgekeurd</option>
-                  <option value="declined">Afgekeurd</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Export Actions */}
-          <div className="card p-6">
-            <div className="flex justify-between items-center">
-              <div className="text-gray-300">
-                <p className="font-medium">{filteredSyntessWeekstaten.length} weekstaten gevonden</p>
-                <p className="text-sm text-gray-400">{selectedSyntessWeekstaten.size} geselecteerd</p>
-              </div>
-              <div className="flex space-x-3">
-                <button
-                  onClick={() => {
-                    if (selectedSyntessWeekstaten.size === 0) {
-                      toast.error('Selecteer minimaal één weekstaat');
-                      return;
-                    }
-                    const selectedWeekstaatData = filteredSyntessWeekstaten
-                      .filter(w => selectedSyntessWeekstaten.has(w.id))
-                      .map(w => ({
-                        id: w.id,
-                        week_number: w.week_number,
-                        year: w.year,
-                        username: w.user.username,
-                        entries: w.entries
-                      }));
-                    exportMultipleWeekstatenToSyntess(selectedWeekstaatData);
-                    toast.success('Weekstaten geëxporteerd naar Excel');
-                  }}
-                  className="btn-primary flex items-center space-x-2"
-                  disabled={selectedSyntessWeekstaten.size === 0}
-                >
-                  <Download className="w-5 h-5" />
-                  <span>Exporteer Geselecteerde</span>
-                </button>
-                <button
-                  onClick={() => {
-                    const allWeekstaatData = filteredSyntessWeekstaten.map(w => ({
-                      id: w.id,
-                      week_number: w.week_number,
-                      year: w.year,
-                      username: w.user.username,
-                      entries: w.entries
-                    }));
-                    exportMultipleWeekstatenToSyntess(allWeekstaatData);
-                    toast.success('Alle weekstaten geëxporteerd naar Excel');
-                  }}
-                  className="btn-secondary flex items-center space-x-2"
-                >
-                  <Download className="w-5 h-5" />
-                  <span>Exporteer Alles</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Weekstaten List */}
-          <div className="card p-6">
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-gray-700">
-                    <th className="text-left py-3 px-4">
-                      <input
-                        type="checkbox"
-                        checked={selectedSyntessWeekstaten.size === filteredSyntessWeekstaten.length && filteredSyntessWeekstaten.length > 0}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedSyntessWeekstaten(new Set(filteredSyntessWeekstaten.map(w => w.id)));
-                          } else {
-                            setSelectedSyntessWeekstaten(new Set());
-                          }
-                        }}
-                        className="w-4 h-4"
-                      />
-                    </th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Medewerker</th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Week</th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Jaar</th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Status</th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Regels</th>
-                    <th className="text-left py-3 px-4 text-gray-400 font-medium">Actie</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {loading ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-8 text-gray-400">
-                        Laden...
-                      </td>
-                    </tr>
-                  ) : filteredSyntessWeekstaten.length === 0 ? (
-                    <tr>
-                      <td colSpan={7} className="text-center py-8 text-gray-400">
-                        Geen weekstaten gevonden
-                      </td>
-                    </tr>
-                  ) : (
-                    filteredSyntessWeekstaten.map(weekstaat => (
-                      <tr key={weekstaat.id} className="border-b border-gray-800 hover:bg-gray-800/50">
-                        <td className="py-3 px-4">
-                          <input
-                            type="checkbox"
-                            checked={selectedSyntessWeekstaten.has(weekstaat.id)}
-                            onChange={(e) => {
-                              const newSelected = new Set(selectedSyntessWeekstaten);
-                              if (e.target.checked) {
-                                newSelected.add(weekstaat.id);
-                              } else {
-                                newSelected.delete(weekstaat.id);
-                              }
-                              setSelectedSyntessWeekstaten(newSelected);
-                            }}
-                            className="w-4 h-4"
-                          />
-                        </td>
-                        <td className="py-3 px-4 text-white">{weekstaat.user.username}</td>
-                        <td className="py-3 px-4 text-white">Week {weekstaat.week_number}</td>
-                        <td className="py-3 px-4 text-white">{weekstaat.year}</td>
-                        <td className="py-3 px-4">
-                          <span className={`px-2 py-1 rounded text-xs ${getStatusColor(weekstaat.status)}`}>
-                            {getStatusLabel(weekstaat.status)}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-white">{weekstaat.entries.reduce((count: number, e: any) => {
-                          const days = [e.monday, e.tuesday, e.wednesday, e.thursday, e.friday, e.saturday, e.sunday];
-                          return count + days.filter((d: any) => notationToRealHours(d) > 0).length;
-                        }, 0)}</td>
-                        <td className="py-3 px-4">
-                          <button
-                            onClick={() => {
-                              const weekstaatData = {
-                                id: weekstaat.id,
-                                week_number: weekstaat.week_number,
-                                year: weekstaat.year,
-                                username: weekstaat.user.username,
-                                entries: weekstaat.entries
-                              };
-                              exportWeekstaatToSyntess(weekstaatData);
-                              toast.success('Weekstaat geëxporteerd naar Excel');
-                            }}
-                            className="btn-secondary text-sm py-1 px-3 flex items-center space-x-1"
-                          >
-                            <Download className="w-4 h-4" />
-                            <span>Exporteer</span>
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <SyntessExportTab
+          weekstaten={syntessWeekstaten}
+          users={users}
+          loading={loading}
+          getStatusColor={getStatusColor}
+          getStatusLabel={getStatusLabel}
+        />
       )}
     </div>
   );
