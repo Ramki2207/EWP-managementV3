@@ -28,6 +28,18 @@ const ACTIVITY_CODES = [
   { code: '70', description: 'Tekenwerkzaamheden', section: 'Gewerkte uren montage' },
 ];
 
+// Activities booked on a project (Syntess kostensoort 5510); all others (verlof, ziek, kantoor, ...) may not carry a project number.
+const PROJECT_ACTIVITY_CODES = new Set(['01', '02', '04', '05', '06', '07', '08', '10', '15', '50', '60', '70']);
+
+const DAY_FIELDS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+
+const isProjectActivity = (code: string) => PROJECT_ACTIVITY_CODES.has(code);
+
+const isMissingProjectNumber = (entry: { activity_code: string; project_number?: string | null } & Record<string, any>) =>
+  isProjectActivity(entry.activity_code) &&
+  !(entry.project_number || '').trim() &&
+  DAY_FIELDS.some(day => parseFloat(String(entry[day] ?? '')) > 0);
+
 const LEAVE_TYPES = [
   { code: 'sick', label: 'Ziek', description: 'Ziekmelding' },
   { code: 'doctor', label: 'Tandarts/Huisarts/Fysio', description: 'Medische afspraak' },
@@ -367,8 +379,12 @@ export default function UrenstaatVerlof() {
     await loadWeekstaatDetails(data);
   };
 
-  const saveWeekstaat = async () => {
-    if (!selectedWeekstaat) return;
+  const saveWeekstaat = async (): Promise<boolean> => {
+    if (!selectedWeekstaat) return false;
+
+    if (entries.some(isMissingProjectNumber)) {
+      toast('Let op: vul bij elke projectactiviteit een projectnummer in voordat je indient', { icon: '⚠️' });
+    }
 
     setLoading(true);
     try {
@@ -386,7 +402,7 @@ export default function UrenstaatVerlof() {
             weekstaat_id: selectedWeekstaat.id,
             activity_code: entry.activity_code,
             activity_description: entry.activity_description,
-            project_number: entry.project_number || null,
+            project_number: isProjectActivity(entry.activity_code) ? (entry.project_number || '').trim() || null : null,
             workorder_number: entry.workorder_number,
             monday: entry.monday === '' ? 0 : (parseFloat(entry.monday.toString()) || 0),
             tuesday: entry.tuesday === '' ? 0 : (parseFloat(entry.tuesday.toString()) || 0),
@@ -401,9 +417,11 @@ export default function UrenstaatVerlof() {
       }
 
       toast.success('Weekstaat opgeslagen');
+      return true;
     } catch (error) {
       console.error('Error saving weekstaat:', error);
       toast.error('Fout bij opslaan weekstaat');
+      return false;
     } finally {
       setLoading(false);
     }
@@ -411,6 +429,17 @@ export default function UrenstaatVerlof() {
 
   const submitWeekstaat = async () => {
     if (!selectedWeekstaat) return;
+
+    const missing = entries.filter(isMissingProjectNumber);
+    if (missing.length > 0) {
+      toast.error(
+        `Projectnummer verplicht bij projectactiviteiten. Vul het projectnummer in bij: ${missing.map(e => `${e.activity_code} - ${e.activity_description}`).join(', ')}`,
+        { duration: 6000 }
+      );
+      return;
+    }
+
+    if (!(await saveWeekstaat())) return;
 
     const { error } = await supabase
       .from('weekstaten')
@@ -1167,7 +1196,8 @@ export default function UrenstaatVerlof() {
                                       newEntries[index] = {
                                         ...newEntries[index],
                                         activity_code: e.target.value,
-                                        activity_description: selectedCode?.description || ''
+                                        activity_description: selectedCode?.description || '',
+                                        ...(isProjectActivity(e.target.value) ? {} : { project_number: '' })
                                       };
                                       setEntries(newEntries);
                                     }}
@@ -1185,13 +1215,22 @@ export default function UrenstaatVerlof() {
                               </td>
                               <td className="p-2">
                                 {selectedWeekstaat.status === 'draft' || selectedWeekstaat.status === 'rejected' ? (
-                                  <input
-                                    type="text"
-                                    value={entry.project_number || ''}
-                                    onChange={(e) => updateEntry(index, 'project_number', e.target.value)}
-                                    className="input-field text-sm"
-                                    placeholder="Project nr."
-                                  />
+                                  isProjectActivity(entry.activity_code) ? (
+                                    <div>
+                                      <input
+                                        type="text"
+                                        value={entry.project_number || ''}
+                                        onChange={(e) => updateEntry(index, 'project_number', e.target.value)}
+                                        className={`input-field text-sm ${isMissingProjectNumber(entry) ? 'border-red-500 focus:border-red-500' : ''}`}
+                                        placeholder="Project nr. *"
+                                      />
+                                      {isMissingProjectNumber(entry) && (
+                                        <p className="mt-1 text-xs text-red-400">Verplicht</p>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="block px-3 py-2 text-sm text-gray-500" title="Deze activiteit kan niet aan een project gekoppeld worden">n.v.t.</span>
+                                  )
                                 ) : (
                                   <span className="text-white">{entry.project_number || '-'}</span>
                                 )}

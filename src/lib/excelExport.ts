@@ -237,6 +237,7 @@ const SYNTESS_EMPLOYEE_CODES: Record<string, string> = {
   'Marco Kokshoorn': '1BM06',
   'Stefan Vink': '1BM07',
   'Peter Vermeer': '1BM08',
+  'Raja': '1BM09',
   'Ricardo': '1BM14',
   'Roy Krieg': '1BM17',
   'Peter Visser': '1BM24',
