@@ -13,7 +13,7 @@
 
 ## Visual design & UX direction
 
-- Top header shows personalized greeting with user role, welcome message, and current date (e.g. "Goedemorgen, admin / Welkom terug! 👋 / woensdag 25 november 2026").
+- Top header shows personalized greeting with user role, welcome message, and current date.
 - Location filter selector placed in the header area, near the greeting.
 - Pages include: start/dashboard, productieplanning, projects overview, absence/sick-leave registration, personeelsbeheer, help page.
 - Personeelsbeheer includes: agenda, weekstaten, verlof, vakantie, Syntess export.
@@ -23,15 +23,19 @@
 
 - Location/region access control: users restricted to a subset of locations (e.g. Kevin Rombout → Utrecht + Arnhem + Services; Patrick & Stefano → Leerdam-adjacent set including Utrecht, Arnhem, Service).
 - Location filter selector is locked per user to allowed regions; "Alles" and disallowed locations are not offered.
-- Absence/sick-leave and personeelsbeheer person lists respect each user's allowed region; personeelsbeheer only shows employees from selected locations.
+- Absence/sick-leave and personeelsbeheer person lists respect each user's allowed region.
 - Productieplanning follows the location filter; past bug: users without a selector defaulted to "Alles".
 - "Buitenklussen" filtered so disallowed-location people don't appear via cross-location assignments.
 - Utrecht location option bundles Leerdam and Service.
-- Personeelsbeheer access is role-gated: full-control roles include Annemieke, Sylvia Guth, and now Kevin Rombout (same permission level).
+- Personeelsbeheer access is role-gated: full-control roles include Annemieke, Sylvia Guth, and Kevin Rombout.
+- Syntess export column order (user-specified, exact): Type, Datum, Dag, Taak, Aantal, Project, Bestekparagraaf, Omschrijving, Tarief, Begintijd, Eindtijd, Tariefsoort, Bedrag, Ksoort, Werkbon, Werkbonparagraaf, Kplaats.
+- Removed from old Syntess export per new spec: "Taak omschrijving" (merged into Omschrijving), "Opbrengst" (always "Nee"), "Taak tarief code" (F001/F003 codes) — the latter pending user confirmation whether it's needed and where.
+- Bestekparagraaf column contains kastnaam data.
 
 ## Open questions & assumptions
 
-- Kevin's location-filter behavior untested while logged in as him; needs verification on next login.
+- Whether Syntess still needs the "Taak tarief code" (F001/F003); if yes, its position is undefined.
+- New Syntess column order not yet verified with a downloaded test file.
+- Kevin's location-filter behavior untested while logged in as him; needs verification.
 - Whether "Download PDF" on Help page should open the manual directly (offered, not yet implemented).
 - Exact region mapping for users beyond Kevin, Patrick, Stefano not documented.
-- Kevin's personeelsbeheer access granted but untested in practice.
