@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { startOfWeek, addDays, addWeeks, format, parseISO, differenceInCalendarDays } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { CalendarRange, RefreshCw, AlertTriangle, Users, ClipboardList, Truck } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
+import { supabase, dataService } from '../../lib/supabase';
 import {
   PlanningVerdeler, PlanningOverride, MonteurDayCapacity, ViewMode, ScheduledBlock, PLANNING_EDITORS, LeaveEntry, LeaveUpdate,
   PlanningRole, PLANNING_ROLE_ORDER, PLANNING_ROLE_INFO, PLANNING_ROLE_OVERRIDES, UTRECHT_REGION_LOCATIONS,
@@ -740,6 +740,10 @@ const ProductiePlanning: React.FC<ProductiePlanningProps> = ({ userId, username 
             onBlockMove={handleBlockMove}
             onBlockResize={handleBlockResize}
             onBlockReset={handleBlockReset}
+            onArchiveProject={username === 'Kevin Rombout' ? async (projectId) => {
+              await dataService.afrondenProjects([projectId], userId);
+              await loadData();
+            } : undefined}
           />
         )}
       </div>

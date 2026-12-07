@@ -26,6 +26,7 @@ interface PlanningTimelineProps {
   onBlockMove?: (block: ScheduledBlock, newStartDate: string, newEndDate: string, newMonteur: string) => Promise<void>;
   onBlockResize?: (block: ScheduledBlock, newStartDate: string, newEndDate: string) => Promise<void>;
   onBlockReset?: (block: ScheduledBlock) => Promise<void>;
+  onArchiveProject?: (projectId: string) => Promise<void>;
 }
 
 const STATUS_COLORS: Record<string, { bg: string; border: string; text: string; solid: string; ghostBg: string; barBg: string }> = {
@@ -104,6 +105,7 @@ const PlanningTimeline: React.FC<PlanningTimelineProps> = ({
   onBlockMove,
   onBlockResize,
   onBlockReset,
+  onArchiveProject,
 }) => {
   const [hoveredBlock, setHoveredBlock] = useState<string | null>(null);
   const [selectedBlock, setSelectedBlock] = useState<ScheduledBlock | null>(null);
@@ -837,6 +839,7 @@ const PlanningTimeline: React.FC<PlanningTimelineProps> = ({
           onClose={() => setSelectedBlock(null)}
           onSave={onBlockMove}
           onReset={onBlockReset}
+          onArchiveProject={onArchiveProject}
         />
       )}
     </>

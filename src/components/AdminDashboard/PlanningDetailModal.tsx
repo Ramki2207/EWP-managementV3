@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { X, ExternalLink, Clock, Calendar, User, UserPlus, MapPin, AlertTriangle, ChevronRight } from 'lucide-react';
+import { X, ExternalLink, Clock, Calendar, User, UserPlus, MapPin, AlertTriangle, ChevronRight, Archive } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { format, differenceInCalendarDays, isPast, parseISO } from 'date-fns';
 import { nl } from 'date-fns/locale';
 import { supabase } from '../../lib/supabase';
@@ -13,6 +14,7 @@ interface PlanningDetailModalProps {
   onClose: () => void;
   onSave?: (block: ScheduledBlock, start: string, end: string, monteur: string) => Promise<void>;
   onReset?: (block: ScheduledBlock) => Promise<void>;
+  onArchiveProject?: (projectId: string) => Promise<void>;
 }
 
 interface WorkEntry {
@@ -49,8 +51,24 @@ interface VerdelerInfo {
   delivery_week: number | null;
 }
 
-const PlanningDetailModal: React.FC<PlanningDetailModalProps> = ({ block, monteurs = [], onClose, onSave, onReset }) => {
+const PlanningDetailModal: React.FC<PlanningDetailModalProps> = ({ block, monteurs = [], onClose, onSave, onReset, onArchiveProject }) => {
   const navigate = useNavigate();
+  const [confirmArchive, setConfirmArchive] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+
+  const handleArchive = async () => {
+    if (!onArchiveProject) return;
+    setArchiving(true);
+    try {
+      await onArchiveProject(block.verdeler.project_id);
+      toast.success(`Project ${block.verdeler.project_number} is verplaatst naar Historie`);
+      onClose();
+    } catch (error) {
+      console.error('Error archiving project:', error);
+      toast.error('Project kon niet naar Historie worden verplaatst');
+      setArchiving(false);
+    }
+  };
   const [workEntries, setWorkEntries] = useState<WorkEntry[]>([]);
   const [projectInfo, setProjectInfo] = useState<ProjectInfo | null>(null);
   const [verdelerInfo, setVerdelerInfo] = useState<VerdelerInfo | null>(null);
@@ -378,6 +396,30 @@ const PlanningDetailModal: React.FC<PlanningDetailModalProps> = ({ block, monteu
           )}
         </div>
 
+        {confirmArchive && (
+          <div className="px-6 py-3 border-t border-emerald-500/20 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-emerald-300">
+              Project {block.verdeler.project_number} en alle verdelers krijgen de status Opgeleverd en gaan naar Historie.
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setConfirmArchive(false)}
+                disabled={archiving}
+                className="px-3 py-1.5 text-xs text-gray-300 hover:text-white transition-colors"
+              >
+                Annuleren
+              </button>
+              <button
+                onClick={handleArchive}
+                disabled={archiving}
+                className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-colors disabled:opacity-60"
+              >
+                {archiving ? 'Bezig...' : 'Bevestigen'}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="px-6 py-4 border-t border-gray-700/40 flex items-center justify-between">
           <button
             onClick={onClose}
@@ -385,6 +427,17 @@ const PlanningDetailModal: React.FC<PlanningDetailModalProps> = ({ block, monteu
           >
             Sluiten
           </button>
+          <div className="flex items-center gap-2">
+          {onArchiveProject && (
+            <button
+              onClick={() => setConfirmArchive(true)}
+              disabled={archiving || confirmArchive}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition-colors text-sm font-medium disabled:opacity-60"
+            >
+              <Archive size={14} />
+              Naar Historie
+            </button>
+          )}
           <button
             onClick={handleGoToProject}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 transition-colors text-sm font-medium"
@@ -392,6 +445,7 @@ const PlanningDetailModal: React.FC<PlanningDetailModalProps> = ({ block, monteu
             Naar project
             <ChevronRight size={14} />
           </button>
+          </div>
         </div>
       </div>
     </div>
