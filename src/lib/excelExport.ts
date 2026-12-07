@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { ActivityCode, findActivityCode } from './activityCodes';
 
 interface VerdelerData {
   distributor_id?: string;
@@ -150,40 +151,12 @@ interface WeekstaatWithEntries {
   entries: WeekstaatEntry[];
 }
 
-// ksoort 5510 = direct project hours, 5550 = indirect/absence hours.
-interface SyntessCode { omschrijving: string; ksoort: string; tariefCode: string; tariefsoort: string }
-
-const SYNTESS_CODE_MAP: Record<string, SyntessCode> = {
-  '01': { omschrijving: 'Arbeid Intern < 630A (bouwtijd)', ksoort: '5510', tariefCode: 'F001', tariefsoort: 'STD' },
-  '02': { omschrijving: 'Arbeid int. > 630A < 1000A', ksoort: '5510', tariefCode: 'F002', tariefsoort: 'STD' },
-  '04': { omschrijving: 'Arbeid int. > 1000A', ksoort: '5510', tariefCode: 'F002', tariefsoort: 'STD' },
-  '05': { omschrijving: 'Leerling Stagiair', ksoort: '5510', tariefCode: 'F004', tariefsoort: 'STD' },
-  '06': { omschrijving: 'Arbeid ZZP / inleners', ksoort: '5510', tariefCode: 'F003', tariefsoort: 'NUL' },
-  '07': { omschrijving: 'Arbeid Extern laag', ksoort: '5510', tariefCode: 'F008', tariefsoort: 'STD' },
-  '08': { omschrijving: 'Arbeid Extern Hoog', ksoort: '5510', tariefCode: 'F006', tariefsoort: 'STD' },
-  '09': { omschrijving: 'Intern Transport', ksoort: '5550', tariefCode: 'F005', tariefsoort: 'STD' },
-  '10': { omschrijving: 'Uurtarief intercompany', ksoort: '5510', tariefCode: 'F009', tariefsoort: 'STD' },
-  '11': { omschrijving: 'Algemene werkzaamheden', ksoort: '5550', tariefCode: 'F001', tariefsoort: 'STD' },
-  '12': { omschrijving: 'Opruim werkzaamheden', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '13': { omschrijving: 'Kantoor', ksoort: '5550', tariefCode: 'F001', tariefsoort: 'STD' },
-  '14': { omschrijving: 'Intern transport Projecten', ksoort: '5550', tariefCode: 'F005', tariefsoort: 'STD' },
-  '15': { omschrijving: 'Arbeid Werk Leren BBL', ksoort: '5510', tariefCode: 'F010', tariefsoort: 'STD' },
-  '21': { omschrijving: 'Verlof (onbetaald)', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '22': { omschrijving: 'Verlof (betaald)', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '25': { omschrijving: 'Nationale Feestdagen', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '30': { omschrijving: 'Dokter/tandarts/ziekenhuis', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '35': { omschrijving: 'Ziek', ksoort: '5550', tariefCode: 'F003', tariefsoort: 'STD' },
-  '50': { omschrijving: 'Arbeid extern laag / ZZP inlener', ksoort: '5510', tariefCode: 'F003', tariefsoort: 'NUL' },
-  '60': { omschrijving: 'Test werkzaamheden', ksoort: '5510', tariefCode: 'F001', tariefsoort: 'STD' },
-  '70': { omschrijving: 'Tekenwerkzaamheden', ksoort: '5510', tariefCode: 'F001', tariefsoort: 'STD' },
-};
-
 // Timer bookings use codes outside the weekstaat list: production on a kast (code = project number) and testing (108).
-const resolveSyntessTaak = (activityCode: string): string => {
-  if (SYNTESS_CODE_MAP[activityCode]) return activityCode;
-  if (activityCode === '108') return '60';
-  return '01';
-};
+const resolveSyntessActivity = (activityCode: string) =>
+  findActivityCode(activityCode) || findActivityCode(activityCode === '108' ? '60' : '01')!;
+
+// Kostensoort 5510 = projecturen (urensoort 1), 5550 = indirecte uren (urensoort 10).
+const toKostensoort = (activity: ActivityCode) => (activity.urensoort === 1 ? '5510' : '5550');
 
 const WEEK_29_YEAR = 2025;
 const WEEK_29_NUMBER = 29;
@@ -298,9 +271,8 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
         if (realHours > 0) {
           const date = getDateOfWeek(weekstaat.week_number, weekstaat.year, day.offset);
           const formattedDate = `${date.getDate().toString().padStart(2, '0')}-${(date.getMonth() + 1).toString().padStart(2, '0')}-${date.getFullYear()}`;
-          const taak = resolveSyntessTaak(entry.activity_code);
-          const code = SYNTESS_CODE_MAP[taak];
-          const isProjectHours = code.ksoort === '5510';
+          const activity = resolveSyntessActivity(entry.activity_code);
+          const isProjectHours = activity.urensoort === 1;
           const { project, kastnaam } = isProjectHours ? splitProjectAndKast(entry) : { project: '', kastnaam: '' };
           const medewerker = toSyntessMedewerker(weekstaat.username);
           rows.push({
@@ -308,8 +280,8 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
             medewerker,
             values: [
               parseFloat(realHours.toFixed(2)), '', project ? (kastnaam || '1') : '', formattedDate,
-              '', code.ksoort, medewerker, code.omschrijving,
-              project, taak, '', code.tariefsoort, '', '', '',
+              '', toKostensoort(activity), medewerker, activity.description,
+              project, activity.code, activity.tarief, activity.tariefsoort, '', '', '',
             ],
           });
         }

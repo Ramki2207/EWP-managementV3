@@ -2,38 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 import { Plus, Save, Trash2, FileText, Send, Calendar, Briefcase, Umbrella, Sun, Printer } from 'lucide-react';
+import { ACTIVITY_CODES, isProjectActivity } from '../lib/activityCodes';
 
-const ACTIVITY_CODES = [
-  { code: '01', description: 'Arbeid Intern < 630A', section: 'Gewerkte uren montage' },
-  { code: '02', description: 'Arbeid int. > 630A < 1000A', section: 'Gewerkte uren montage' },
-  { code: '04', description: 'Arbeid int. > 1000A', section: 'Gewerkte uren montage' },
-  { code: '05', description: 'Leerling Stagiair', section: 'Gewerkte uren montage' },
-  { code: '06', description: 'Arbeid ZZP / inleners', section: 'Gewerkte uren montage' },
-  { code: '07', description: 'Arbeid Extern laag', section: 'Montage buiten' },
-  { code: '08', description: 'Arbeid Extern Hoog', section: 'Montage buiten' },
-  { code: '09', description: 'Intern Transport', section: 'Gewerkte uren montage' },
-  { code: '10', description: 'Uurtarief intercompany', section: 'Gewerkte uren montage' },
-  { code: '11', description: 'Algemene werkzaamheden', section: 'Gewerkte uren montage' },
-  { code: '12', description: 'Opruim werkzaamheden', section: 'Gewerkte uren montage' },
-  { code: '13', description: 'Kantoor', section: 'Administratie' },
-  { code: '14', description: 'Intern transport Projecten', section: 'Administratie' },
-  { code: '15', description: 'Arbeid Werk Leren BBL', section: 'Gewerkte uren montage' },
-  { code: '21', description: 'Verlof (onbetaald)', section: 'Verlof' },
-  { code: '22', description: 'Verlof (betaald)', section: 'Verlof' },
-  { code: '25', description: 'Nationale Feestdagen', section: 'Verlof' },
-  { code: '30', description: 'Dokter/tandarts/ziekenhuis', section: 'Verlof' },
-  { code: '35', description: 'Ziek', section: 'Verlof' },
-  { code: '50', description: 'Arbeid extern laag / ZZP inlener', section: 'Gewerkte uren montage' },
-  { code: '60', description: 'Test werkzaamheden', section: 'Gewerkte uren montage' },
-  { code: '70', description: 'Tekenwerkzaamheden', section: 'Gewerkte uren montage' },
-];
-
-// Activities booked on a project (Syntess kostensoort 5510); all others (verlof, ziek, kantoor, ...) may not carry a project number.
-const PROJECT_ACTIVITY_CODES = new Set(['01', '02', '04', '05', '06', '07', '08', '10', '15', '50', '60', '70']);
 
 const DAY_FIELDS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
-
-const isProjectActivity = (code: string) => PROJECT_ACTIVITY_CODES.has(code);
 
 const isMissingProjectNumber = (entry: { activity_code: string; project_number?: string | null } & Record<string, any>) =>
   isProjectActivity(entry.activity_code) &&
@@ -462,7 +434,7 @@ export default function UrenstaatVerlof() {
   const addEntry = () => {
     setEntries([...entries, {
       activity_code: '01',
-      activity_description: 'Arbeid Intern < 630A',
+      activity_description: ACTIVITY_CODES[0].description,
       project_number: '',
       workorder_number: '',
       monday: '' as any,
@@ -1020,7 +992,7 @@ export default function UrenstaatVerlof() {
                   <thead>
                     <tr>
                       <th className="print-activity-cell">Activiteit</th>
-                      <th className="print-description-cell">Omschrijving</th>
+                      <th className="print-description-cell">Project nr.</th>
                       <th className="print-day-cell">Ma</th>
                       <th className="print-day-cell">Di</th>
                       <th className="print-day-cell">Wo</th>
@@ -1048,7 +1020,7 @@ export default function UrenstaatVerlof() {
                             {entry.activity_code} - {entry.activity_description}
                           </td>
                           <td className="print-description-cell">
-                            {entry.workorder_number || '-'}
+                            {entry.project_number || '-'}
                           </td>
                           <td className="print-day-cell">{entry.monday === '' || entry.monday === 0 ? '-' : entry.monday}</td>
                           <td className="print-day-cell">{entry.tuesday === '' || entry.tuesday === 0 ? '-' : entry.tuesday}</td>
@@ -1165,7 +1137,6 @@ export default function UrenstaatVerlof() {
                           <tr className="border-b border-gray-700">
                             <th className="text-left p-2 text-gray-400 text-sm min-w-[250px]">Activiteit</th>
                             <th className="text-left p-2 text-gray-400 text-sm">Project nr.</th>
-                            <th className="text-left p-2 text-gray-400 text-sm">Omschrijving</th>
                             {(() => {
                               const dayLabels = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
                               const weekDates = selectedWeekstaat ? getWeekDates(selectedWeekstaat.week_number, selectedWeekstaat.year) : [];
@@ -1233,19 +1204,6 @@ export default function UrenstaatVerlof() {
                                   )
                                 ) : (
                                   <span className="text-white">{entry.project_number || '-'}</span>
-                                )}
-                              </td>
-                              <td className="p-2">
-                                {selectedWeekstaat.status === 'draft' || selectedWeekstaat.status === 'rejected' ? (
-                                  <input
-                                    type="text"
-                                    value={entry.workorder_number}
-                                    onChange={(e) => updateEntry(index, 'workorder_number', e.target.value)}
-                                    className="input-field text-sm"
-                                    placeholder="Omschrijving"
-                                  />
-                                ) : (
-                                  <span className="text-white">{entry.workorder_number || '-'}</span>
                                 )}
                               </td>
                               {['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].map(day => {
