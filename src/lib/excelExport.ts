@@ -222,13 +222,13 @@ const getDateOfWeek = (week: number, year: number, dayOffset: number): Date => {
 };
 
 const SYNTESS_HEADERS = [
-  'Type', 'Datum', 'Dag', 'Taak', 'Taak omschrijving', 'Tarief', 'Begintijd', 'Eindtijd',
-  'Aantal', 'Omschrijving', 'Tariefsoort', 'Bedrag', 'KSoort', 'Project', 'Bestekparagraaf',
-  'Werkbon', 'Werkbonparagraaf', 'Opbrengst', 'Taak tarief code', 'KPlaats',
+  'Type', 'Datum', 'Dag', 'Taak', 'Aantal', 'Project', 'Bestekparagraaf', 'Omschrijving',
+  'Tarief', 'Begintijd', 'Eindtijd', 'Tariefsoort', 'Bedrag', 'Ksoort', 'Werkbon',
+  'Werkbonparagraaf', 'Kplaats',
 ];
 
 const SYNTESS_COLUMN_WIDTHS = [
-  6, 12, 5, 6, 34, 8, 10, 10, 8, 34, 11, 8, 8, 12, 16, 10, 18, 10, 16, 8,
+  6, 12, 5, 6, 8, 12, 16, 34, 8, 10, 10, 11, 8, 8, 10, 18, 8,
 ].map(wch => ({ wch }));
 
 const PROJECT_NUMBER_PATTERN = /^\d?[A-Z]{1,2}\d{5,6}$/;
@@ -281,10 +281,10 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
           rows.push({
             sortKey: date.getTime(),
             values: [
-              'A', formattedDate, dag, taak, code.omschrijving, '', '', '',
-              parseFloat(realHours.toFixed(2)), code.omschrijving, code.tariefsoort, '', code.ksoort,
-              project, project ? (kastnaam || '1') : '',
-              '', '', 'Nee', code.tariefCode, '',
+              'A', formattedDate, dag, taak, parseFloat(realHours.toFixed(2)),
+              project, project ? (kastnaam || '1') : '', code.omschrijving,
+              '', '', '', code.tariefsoort, '', code.ksoort,
+              '', '', '',
             ],
           });
         }
