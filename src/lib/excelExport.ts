@@ -222,14 +222,28 @@ const getDateOfWeek = (week: number, year: number, dayOffset: number): Date => {
 };
 
 const SYNTESS_HEADERS = [
-  'Type', 'Datum', 'Dag', 'Taak', 'Aantal', 'Project', 'Bestekparagraaf', 'Omschrijving',
-  'Tarief', 'Begintijd', 'Eindtijd', 'Tariefsoort', 'Bedrag', 'Ksoort', 'Werkbon',
-  'Werkbonparagraaf', 'Kplaats',
+  'Aantal', 'Bedrag', 'Bestekparagraaf', 'Datum', 'Kostenplaats', 'Kostensoort', 'Medewerker',
+  'Omschrijving', 'Project', 'Taak', 'Tarief', 'Tariefsoort', 'Werkbon', 'Werkbonparagraaf',
+  'Referentie',
 ];
 
 const SYNTESS_COLUMN_WIDTHS = [
-  6, 12, 5, 6, 8, 12, 16, 34, 8, 10, 10, 11, 8, 8, 10, 18, 8,
+  8, 8, 16, 12, 12, 12, 20, 34, 12, 6, 8, 11, 10, 18, 12,
 ].map(wch => ({ wch }));
+
+const SYNTESS_EMPLOYEE_NAMES: Record<string, string> = {
+  'Marco': 'Kokshoorn M.L.',
+  'Marco Kokshoorn': 'Kokshoorn M.L.',
+  'Roy Krieg': 'Krieg R.M.',
+  'Stefan Vink': 'Vink S.',
+  'firat': 'Chasan F.',
+  'Perry': 'Soest P  van',
+  'Peter Visser': 'Visser P.F.',
+  'Ronald': 'Hoogenraad R.',
+  'Ricardo': 'Bolleboom R.',
+};
+
+const toSyntessEmployeeName = (username: string) => SYNTESS_EMPLOYEE_NAMES[username] || username;
 
 const PROJECT_NUMBER_PATTERN = /^\d?[A-Z]{1,2}\d{5,6}$/;
 
@@ -275,16 +289,12 @@ const buildSyntessRows = (weekstaten: WeekstaatWithEntries[]) => {
           const code = SYNTESS_CODE_MAP[taak];
           const isProjectHours = code.ksoort === '5510';
           const { project, kastnaam } = isProjectHours ? splitProjectAndKast(entry) : { project: '', kastnaam: '' };
-          // Syntess day numbering: Sunday = 1, Monday = 2 ... Saturday = 7.
-          const dag = day.offset === 6 ? 1 : day.offset + 2;
-
           rows.push({
             sortKey: date.getTime(),
             values: [
-              'A', formattedDate, dag, taak, parseFloat(realHours.toFixed(2)),
-              project, project ? (kastnaam || '1') : '', code.omschrijving,
-              '', '', '', code.tariefsoort, '', code.ksoort,
-              '', '', '',
+              parseFloat(realHours.toFixed(2)), '', project ? (kastnaam || '1') : '', formattedDate,
+              '', code.ksoort, toSyntessEmployeeName(weekstaat.username), code.omschrijving,
+              project, taak, '', code.tariefsoort, '', '', '',
             ],
           });
         }
@@ -318,7 +328,6 @@ export const exportWeekstaatToSyntess = (weekstaat: WeekstaatWithEntries) => {
   );
 };
 
-// The Syntess template has no employee column, so each employee gets their own file.
 export const exportMultipleWeekstatenToSyntess = (weekstaten: WeekstaatWithEntries[]) => {
   const byEmployee = new Map<string, WeekstaatWithEntries[]>();
   weekstaten.forEach(weekstaat => {
