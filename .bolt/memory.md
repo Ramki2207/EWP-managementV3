@@ -28,14 +28,18 @@
 - "Buitenklussen" filtered so disallowed-location people don't appear via cross-location assignments.
 - Utrecht location option bundles Leerdam and Service.
 - Personeelsbeheer access is role-gated: full-control roles include Annemieke, Sylvia Guth, and Kevin Rombout.
-- Syntess export column order (user-specified, exact): Type, Datum, Dag, Taak, Aantal, Project, Bestekparagraaf, Omschrijving, Tarief, Begintijd, Eindtijd, Tariefsoort, Bedrag, Ksoort, Werkbon, Werkbonparagraaf, Kplaats.
-- Removed from old Syntess export per new spec: "Taak omschrijving" (merged into Omschrijving), "Opbrengst" (always "Nee"), "Taak tarief code" (F001/F003 codes) — the latter pending user confirmation whether it's needed and where.
-- Bestekparagraaf column contains kastnaam data.
+- **Syntess export columns (new spec, exact titles & order):** Aantal, Bedrag, Bestekparagraaf, Datum, Kostenplaats, Kostensoort, Medewerker, Omschrijving, Project, Taak, Tarief, Tariefsoort, Werkbon, Werkbonparagraaf, Referentie.
+- Removed vs old export: Type, Dag, Begintijd, Eindtijd; "Taak omschrijving" merged into Omschrijving; "Opbrengst" dropped.
+- Kostensoort keeps old 5510/5550 values; Bestekparagraaf holds kastnaam; Kostenplaats, Bedrag, Tarief, Werkbon, Werkbonparagraaf, Referentie currently left empty.
+- **Medewerker field uses custom display names** (not account names): Marco → "Kokshoorn M.L." (applies to both Marco accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.".
+- Export of multiple employees produces one file per person; offered option to combine into one file now that rows include employee names.
+- Old export details (tarief codes F001/F003, "Opbrengst") superseded by the new spec.
 
 ## Open questions & assumptions
 
-- Whether Syntess still needs the "Taak tarief code" (F001/F003); if yes, its position is undefined.
 - New Syntess column order not yet verified with a downloaded test file.
+- Whether to combine per-employee exports into a single file.
 - Kevin's location-filter behavior untested while logged in as him; needs verification.
 - Whether "Download PDF" on Help page should open the manual directly (offered, not yet implemented).
 - Exact region mapping for users beyond Kevin, Patrick, Stefano not documented.
+- Mapping for employee display names may be incomplete — other employees may need similar custom names.
