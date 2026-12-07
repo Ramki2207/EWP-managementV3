@@ -18,6 +18,7 @@
 - Pages include: start/dashboard, productieplanning, projects overview, absence/sick-leave registration, personeelsbeheer, help page.
 - Personeelsbeheer includes: agenda, weekstaten, verlof, vakantie, Syntess export.
 - Help page references a downloadable manual (PDF/Word) stored in `docs/handleiding`.
+- Productieplanning project pop-up: Kevin Rombout sees a green "Naar Historie" button (visible only to him); confirmation shown in the pop-up before executing.
 
 ## Decisions, constraints & rationale
 
@@ -28,10 +29,11 @@
 - "Buitenklussen" filtered so disallowed-location people don't appear via cross-location assignments.
 - Utrecht location option bundles Leerdam and Service.
 - Personeelsbeheer access is role-gated: full-control roles include Annemieke, Sylvia Guth, and Kevin Rombout.
-- **Syntess export columns (new spec, exact titles & order):** Aantal, Bedrag, Bestekparagraaf, Datum, Kostenplaats, Kostensoort, Medewerker, Omschrijving, Project, Taak, Tarief, Tariefsoort, Werkbon, Werkbonparagraaf, Referentie.
+- **Kevin-only shortcut:** "Naar Historie" button in the project pop-up of the Productieplanning on his start page, so he can move projects to Historie without going through the projecten page. Confirmed action sets project and all its verdelers to Opgeleverd, closes the pop-up, and refreshes the planning. No undo exists.
+- **Syntess export columns (exact titles & order):** Aantal, Bedrag, Bestekparagraaf, Datum, Kostenplaats, Kostensoort, Medewerker, Omschrijving, Project, Taak, Tarief, Tariefsoort, Werkbon, Werkbonparagraaf, Referentie.
 - Removed vs old export: Type, Dag, Begintijd, Eindtijd; "Taak omschrijving" merged into Omschrijving; "Opbrengst" dropped.
 - Kostensoort keeps old 5510/5550 values; Bestekparagraaf holds kastnaam; Kostenplaats, Bedrag, Tarief, Werkbon, Werkbonparagraaf, Referentie currently left empty.
-- **Medewerker field uses custom display names** (not account names): Marco → "Kokshoorn M.L." (applies to both Marco accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.".
+- **Medewerker field uses custom display names** (not account names): Marco → "Kokshoorn M.L." (both Marco accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.".
 - Export of multiple employees produces one file per person; offered option to combine into one file now that rows include employee names.
 - Old export details (tarief codes F001/F003, "Opbrengst") superseded by the new spec.
 
@@ -39,7 +41,7 @@
 
 - New Syntess column order not yet verified with a downloaded test file.
 - Whether to combine per-employee exports into a single file.
-- Kevin's location-filter behavior untested while logged in as him; needs verification.
+- Kevin's location-filter behavior and the new "Naar Historie" button untested while logged in as him; needs verification.
 - Whether "Download PDF" on Help page should open the manual directly (offered, not yet implemented).
 - Exact region mapping for users beyond Kevin, Patrick, Stefano not documented.
 - Mapping for employee display names may be incomplete — other employees may need similar custom names.
