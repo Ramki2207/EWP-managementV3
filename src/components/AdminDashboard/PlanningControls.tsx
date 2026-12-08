@@ -2,7 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { format, startOfWeek, endOfWeek, addWeeks } from 'date-fns';
 import { nl } from 'date-fns/locale';
-import { ViewMode, PlanningRole, PLANNING_ROLE_ORDER, PLANNING_ROLE_INFO } from './planningTypes';
+import { ViewMode, PlanningRole, PLANNING_ROLE_ORDER, PLANNING_ROLE_INFO, planningDisplayName } from './planningTypes';
 
 interface PlanningControlsProps {
   currentDate: Date;
@@ -81,7 +81,7 @@ const PlanningControls: React.FC<PlanningControlsProps> = ({
             return (
               <optgroup key={role} label={PLANNING_ROLE_INFO[role].label}>
                 {members.map(m => (
-                  <option key={m} value={m}>{m}</option>
+                  <option key={m} value={m}>{planningDisplayName(m)}</option>
                 ))}
               </optgroup>
             );

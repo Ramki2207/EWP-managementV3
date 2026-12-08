@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { createPortal } from 'react-dom';
 import { format, isToday, isWeekend } from 'date-fns';
 import { nl } from 'date-fns/locale';
-import { ScheduledBlock, MonteurDayCapacity, PlanningRole, PLANNING_ROLE_INFO, DayMarker, WEEKDAYS, DEFAULT_WORK_DAYS } from './planningTypes';
+import { ScheduledBlock, MonteurDayCapacity, PlanningRole, PLANNING_ROLE_INFO, DayMarker, WEEKDAYS, DEFAULT_WORK_DAYS, planningDisplayName } from './planningTypes';
 import { AlertTriangle, ThermometerSun, UserX, CheckCircle2, RotateCcw, Truck } from 'lucide-react';
 import { ActiveAbsence } from './ProductiePlanning';
 import PlanningDetailModal from './PlanningDetailModal';
@@ -618,7 +618,7 @@ const PlanningTimeline: React.FC<PlanningTimelineProps> = ({
                     className="flex items-center gap-1.5 min-w-0 text-left group/name"
                   >
                     <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${roleInfo.dot}`} title={roleInfo.label} />
-                    <p className="text-xs font-medium text-white truncate group-hover/name:text-blue-300 group-hover/name:underline underline-offset-2 transition-colors">{monteur}</p>
+                    <p className="text-xs font-medium text-white truncate group-hover/name:text-blue-300 group-hover/name:underline underline-offset-2 transition-colors">{planningDisplayName(monteur)}</p>
                   </button>
                   {workDaysByMonteur[monteur] && !DEFAULT_WORK_DAYS.every(d => workDaysByMonteur[monteur].includes(d)) && (
                     <p className="text-[9px] text-gray-500 mt-0.5 truncate">
@@ -821,7 +821,7 @@ const PlanningTimeline: React.FC<PlanningTimelineProps> = ({
           style={{ left: leaveTooltip.x, top: leaveTooltip.y - 8, transform: 'translate(-50%, -100%)' }}
         >
           <div className="relative max-w-xs rounded-lg border border-amber-500/30 bg-[#1E2530] shadow-2xl shadow-black/50 px-3 py-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-400 mb-1">{leaveTooltip.monteur}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-amber-400 mb-1">{planningDisplayName(leaveTooltip.monteur)}</p>
             {leaveTooltip.text.split('\n').map((line, i) => (
               <p key={i} className="text-xs text-gray-100 leading-snug whitespace-nowrap">{line}</p>
             ))}

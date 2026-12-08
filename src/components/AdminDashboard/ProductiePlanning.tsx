@@ -37,8 +37,8 @@ interface ProductiePlanningProps {
 
 const LOCATION_FILTERED_USERS = PLANNING_EDITORS;
 const PLANNING_STAFF_ROLES = ['montage', 'tester', 'logistiek'];
-// Shared accounts, not people to plan
-const PLANNING_EXCLUDED_USERS = ['Magazijn'];
+// Shared accounts and people taken off the planning
+const PLANNING_EXCLUDED_USERS = ['Magazijn', 'Ricardo'];
 
 const toLocalDate = (value: string) => parseISO(value.split('T')[0]);
 
@@ -389,13 +389,14 @@ const ProductiePlanning: React.FC<ProductiePlanningProps> = ({ userId, username 
     if (showUtrechtTeam) UTRECHT_TEAM.forEach(name => names.add(name));
     if (usesLocationFilter) {
       users
-        .filter(u => PLANNING_STAFF_ROLES.includes(u.role) && !PLANNING_EXCLUDED_USERS.includes(u.username))
+        .filter(u => (PLANNING_STAFF_ROLES.includes(u.role) || PLANNING_ROLE_OVERRIDES[u.username]) && !PLANNING_EXCLUDED_USERS.includes(u.username))
         .filter(u => (u.assigned_locations || []).some(l => isLocationVisible(l)))
         .forEach(u => names.add(u.username));
     }
     buitenklussen
       .filter(k => k.end_date >= rangeStart && k.start_date <= rangeEnd)
       .forEach(k => k.monteurs.filter(isPersonVisible).forEach(name => names.add(name)));
+    PLANNING_EXCLUDED_USERS.forEach(name => names.delete(name));
     names.forEach(name => { roles[name] = getPlanningRole(name, roleByUsername); });
     return roles;
   }, [verdelers, users, username, isLocationVisible, buitenklussen, rangeStart, rangeEnd]);

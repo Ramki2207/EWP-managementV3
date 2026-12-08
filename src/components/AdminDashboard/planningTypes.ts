@@ -80,7 +80,14 @@ export const PLANNING_ROLE_OVERRIDES: Record<string, PlanningRole> = {
   'Arjan Struik': 'testen',
   'Ibrahim Abdalla': 'testen',
   'Alec Werkhoven': 'levering',
+  'Kevin Rombout': 'testen',
 };
+
+const PLANNING_DISPLAY_NAMES: Record<string, string> = {
+  firat: 'Firat',
+};
+
+export const planningDisplayName = (username: string) => PLANNING_DISPLAY_NAMES[username] || username;
 
 // Projects at these locations, or monteurs based there, hand Testen work to the tester and Levering work to the delivery person
 export const UTRECHT_REGION_LOCATIONS = ['Leerdam', 'Leerdam (PM)', 'Utrecht'];
