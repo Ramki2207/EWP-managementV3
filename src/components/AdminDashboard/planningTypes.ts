@@ -84,7 +84,10 @@ export const PLANNING_ROLE_OVERRIDES: Record<string, PlanningRole> = {
 };
 
 const PLANNING_DISPLAY_NAMES: Record<string, string> = {
-  firat: 'Firat',
+  firat: 'Firat Chasan',
+  Marco: 'Marco Kokshoorn',
+  Raja: 'Raja Qasem',
+  Perry: 'Perry van Soest',
 };
 
 export const planningDisplayName = (username: string) => PLANNING_DISPLAY_NAMES[username] || username;
