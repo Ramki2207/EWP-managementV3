@@ -4,7 +4,45 @@ import html2canvas from 'html2canvas';
 import toast from 'react-hot-toast';
 import { QRCodeSVG } from 'qrcode.react';
 import ewpLogo from '../assets/log-zwart.png';
-import { getCompanyContact } from '../lib/locationUtils';
+import { getCompanyContact, isRotterdamLocation } from '../lib/locationUtils';
+import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
+
+const ROTTERDAM_LABEL_USERS = ['Werkplaats Rotterdam', 'Chris Louwrier'];
+const LABEL_WIDTH_PX = 1004;
+const DEFAULT_LABEL_HEIGHT_PX = 638;
+const ROTTERDAM_LABEL_MM = { width: 101, height: 74 };
+const RENDER_SCALE = 2.5;
+
+const crcTable = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+const crc32 = (bytes: Uint8Array) => {
+  let c = 0xffffffff;
+  for (const b of bytes) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+};
+
+// Embeds the physical print size so label software imports the PNG at exactly the label dimensions.
+const withPhysicalSize = async (blob: Blob, pxW: number, pxH: number, mmW: number, mmH: number) => {
+  const png = new Uint8Array(await blob.arrayBuffer());
+  const chunk = new Uint8Array(21);
+  const view = new DataView(chunk.buffer);
+  view.setUint32(0, 9);
+  chunk.set([0x70, 0x48, 0x59, 0x73], 4);
+  view.setUint32(8, Math.round(pxW / (mmW / 1000)));
+  view.setUint32(12, Math.round(pxH / (mmH / 1000)));
+  chunk[16] = 1;
+  view.setUint32(17, crc32(chunk.subarray(4, 17)));
+  const ihdrEnd = 8 + 25;
+  const out = new Uint8Array(png.length + chunk.length);
+  out.set(png.subarray(0, ihdrEnd), 0);
+  out.set(chunk, ihdrEnd);
+  out.set(png.subarray(ihdrEnd), ihdrEnd + chunk.length);
+  return new Blob([out], { type: 'image/png' });
+};
 
 interface MPrintLabelProps {
   verdeler: any;
@@ -15,6 +53,11 @@ interface MPrintLabelProps {
 
 const MPrintLabel: React.FC<MPrintLabelProps> = ({ verdeler, projectNumber, logo, projectLocation }) => {
   const contact = getCompanyContact(projectLocation);
+  const { currentUser } = useEnhancedPermissions();
+  const useRotterdamSize = !!currentUser && ROTTERDAM_LABEL_USERS.includes(currentUser.username) && isRotterdamLocation(projectLocation);
+  const labelHeight = useRotterdamSize
+    ? Math.round(LABEL_WIDTH_PX * ROTTERDAM_LABEL_MM.height / ROTTERDAM_LABEL_MM.width)
+    : DEFAULT_LABEL_HEIGHT_PX;
   const labelRef = useRef<HTMLDivElement>(null);
   const [logoDataUrl, setLogoDataUrl] = useState<string>('');
   const [showSerialDialog, setShowSerialDialog] = useState(false);
@@ -74,19 +117,25 @@ const MPrintLabel: React.FC<MPrintLabelProps> = ({ verdeler, projectNumber, logo
       await new Promise(resolve => setTimeout(resolve, 500));
 
       const canvas = await html2canvas(labelRef.current, {
-        scale: 2.5,
+        scale: RENDER_SCALE,
         backgroundColor: '#E8E8E8',
         logging: true,
         useCORS: true,
         allowTaint: true,
-        width: 1004,
-        height: 638,
+        width: LABEL_WIDTH_PX,
+        height: labelHeight,
         imageTimeout: 15000,
         removeContainer: true
       });
 
-      canvas.toBlob((blob) => {
-        if (!blob) return;
+      canvas.toBlob(async (rawBlob) => {
+        if (!rawBlob) {
+          toast.error('Fout bij genereren van label');
+          return;
+        }
+        const blob = useRotterdamSize
+          ? await withPhysicalSize(rawBlob, canvas.width, canvas.height, ROTTERDAM_LABEL_MM.width, ROTTERDAM_LABEL_MM.height)
+          : rawBlob;
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -161,8 +210,9 @@ const MPrintLabel: React.FC<MPrintLabelProps> = ({ verdeler, projectNumber, logo
         <div
           ref={labelRef}
           style={{
-            width: '1004px',
-            height: '638px',
+            width: `${LABEL_WIDTH_PX}px`,
+            height: `${labelHeight}px`,
+            ...(useRotterdamSize ? { display: 'flex', flexDirection: 'column' as const, justifyContent: 'center' } : {}),
             backgroundColor: '#E8E8E8',
             padding: '16px',
             fontFamily: 'Arial, sans-serif',

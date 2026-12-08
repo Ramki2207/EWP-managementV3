@@ -40,6 +40,8 @@ const ROTTERDAM_CONTACT: CompanyContact = {
 
 const DEN_HAAG_LOCATIONS = ['Naaldwijk', 'Naaldwijk (PD)', 'Naaldwijk (PW)', 'Den Haag'];
 const ROTTERDAM_LOCATIONS = ['Rotterdam', 'Rotterdam (2P)', 'Rotterdam (PR)'];
+export const isRotterdamLocation = (location?: string): boolean =>
+  !!location && ROTTERDAM_LOCATIONS.includes(location);
 
 export const getCompanyContact = (location: string | undefined): CompanyContact => {
   if (location && DEN_HAAG_LOCATIONS.includes(location)) return DEN_HAAG_CONTACT;
