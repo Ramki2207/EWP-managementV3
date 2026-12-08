@@ -36,7 +36,9 @@
 - Korte naam and Type columns from client table are unused (no matching export column).
 - Draft saves allowed without project number (with reminder); submit blocks until filled and saves latest edits first. Existing submitted weekstaten without a number stay untouched.
 - Export of multiple employees produces one file per person; option to combine into one file offered.
-- **Medewerker field uses custom display names** (not account names): Marco → "Kokshoorn M.L." (both accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.", Raja → "1BM09". Scheffers (1BM41) has no matching account.
+- **Employee display names — two contexts:**
+  - **Syntess export Medewerker field uses custom display names** (not account names): Marco → "Kokshoorn M.L." (both accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.", Raja → "1BM09". Scheffers (1BM41) has no matching account.
+  - **Productieplanning widget uses friendly full names** (rows and person dropdown): Firat Chasan, Marco Kokshoorn, Raja Qasem, Perry van Soest. Marco has two accounts ("Marco" and "Marco Kokshoorn"); planning shows the "Marco" one — if a verdeler is ever assigned to the other account, Marco Kokshoorn would appear twice (would need merging).
 
 ## Open questions & assumptions
 
@@ -47,4 +49,5 @@
 - Project-number-required weekstaat validation (now table-driven) untested with a real weekstaat; also verify that 15 BBL correctly allows saving without a project number.
 - Whether "Download PDF" on Help page should open the manual directly (offered, not implemented).
 - Exact region mapping for users beyond Kevin, Patrick, Stefano not documented.
-- Employee display-name mapping may be incomplete — other employees may need custom names.
+- Employee display-name mapping may be incomplete — other employees may need custom names (both export and planning contexts).
+- Verify planning display names render correctly on the live start page.
