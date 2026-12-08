@@ -38,12 +38,14 @@
 - Draft saves allowed without project number (with reminder); submit blocks until filled and saves latest edits first. Existing submitted weekstaten without a number stay untouched.
 - Export of multiple employees produces one file per person; option to combine into one file offered.
 - **M-Print label printing — user-specific size override:** only for Werkplaats Rotterdam and Chris Louwrier, when printing a label for a Rotterdam project (Rotterdam, Rotterdam (2P), Rotterdam (PR)), the label is sized 101 mm wide × 74 mm high (matches label printer software settings). Downloaded image stores that size so the printer software opens it at 101 × 74 mm without scaling; content unchanged, centred on the taller label. All other users, and these two users on non-Rotterdam locations, keep the original label size unchanged.
+- **M-Print label contact info — Rotterdam override:** for the same two users (Werkplaats Rotterdam, Chris Louwrier) on Rotterdam projects, the left side of the label shows Rotterdam contact details instead of the Utrecht/Leerdam ones: EWP Paneelbouw Rotterdam, Schaapherderweg 17M, 2988 CK Ridderkerk; website/info email/085 047 7750 are the general ones (no Rotterdam-specific site/email known). All other users and non-Rotterdam locations keep the original "EWP Paneelbouw Utrecht, Gildenstraat 28" (Leerdam) details.
 - **Employee display names — two contexts:**
   - Syntess export Medewerker uses custom display names: Marco → "Kokshoorn M.L." (both accounts), Roy Krieg → "Krieg R.M.", Stefan Vink → "Vink S.", Firat → "Chasan F.", Perry → "Soest P  van" (double space intentional), Peter Visser → "Visser P.F.", Ronald → "Hoogenraad R.", Ricardo → "Bolleboom R.", Raja → "1BM09". Scheffers (1BM41) has no matching account.
   - Productieplanning widget uses friendly full names: Firat Chasan, Marco Kokshoorn, Raja Qasem, Perry van Soest. Marco has two accounts ("Marco" and "Marco Kokshoorn"); planning shows the "Marco" one — merging needed if a verdeler is ever assigned to the other.
 
 ## Open questions & assumptions
 
+- Rotterdam label contact info untested while logged in as one of the affected users; confirm Rotterdam-specific email/website/contact person if they differ from the general ones.
 - M-Print 101 × 74 label size not yet tested on the real label printer by one of the two affected users; if the printer software still shows a different size, the actual displayed size is needed.
 - Werkplaats Rotterdam project visibility and menu changes untested while logged in as that user; direct-URL access to Inzichten not blocked — confirm whether needed.
 - Tarief column filled from client table — confirm with client it should not stay empty.
