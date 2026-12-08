@@ -9,9 +9,10 @@ interface PrintLabelProps {
   verdeler: any;
   projectNumber: string;
   logo: string;
+  projectLocation?: string;
 }
 
-const PrintLabel: React.FC<PrintLabelProps> = ({ verdeler, projectNumber, logo }) => {
+const PrintLabel: React.FC<PrintLabelProps> = ({ verdeler, projectNumber, logo, projectLocation }) => {
   const [showModal, setShowModal] = useState(false);
   const labelRef = useRef<HTMLDivElement>(null);
 
@@ -125,6 +126,7 @@ const PrintLabel: React.FC<PrintLabelProps> = ({ verdeler, projectNumber, logo }
               verdeler={verdeler}
               projectNumber={projectNumber}
               logo={logo}
+              projectLocation={projectLocation}
             />
           </div>
         </div>

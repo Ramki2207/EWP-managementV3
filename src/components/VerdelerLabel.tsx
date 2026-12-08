@@ -1,13 +1,23 @@
 import React from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { getCompanyContact, isRotterdamLocation } from '../lib/locationUtils';
+import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
+
+const ROTTERDAM_LABEL_USERS = ['Werkplaats Rotterdam', 'Chris Louwrier'];
 
 interface VerdelerLabelProps {
   verdeler: any;
   projectNumber: string;
   logo: string;
+  projectLocation?: string;
 }
 
-const VerdelerLabel: React.FC<VerdelerLabelProps> = ({ verdeler, projectNumber }) => {
+const VerdelerLabel: React.FC<VerdelerLabelProps> = ({ verdeler, projectNumber, projectLocation }) => {
+  const { currentUser } = useEnhancedPermissions();
+  const useRotterdamContact = !!currentUser && ROTTERDAM_LABEL_USERS.includes(currentUser.username) && isRotterdamLocation(projectLocation);
+  const rotterdamContact = getCompanyContact(projectLocation);
+  const [rotterdamStreet, rotterdamCity] = rotterdamContact.address.split(', ');
+
   // Create URL for maintenance report
   const maintenanceUrl = `${window.location.origin}/maintenance-report?verdeler_id=${encodeURIComponent(verdeler.distributor_id || verdeler.distributorId)}&project_number=${encodeURIComponent(projectNumber)}&kast_naam=${encodeURIComponent(verdeler.kast_naam || verdeler.kastNaam || '')}`;
 
@@ -20,6 +30,16 @@ const VerdelerLabel: React.FC<VerdelerLabelProps> = ({ verdeler, projectNumber }
       <div className="flex flex-col justify-between pr-4 border-r-2 border-gray-300" style={{ width: '38%' }}>
         <div>
           <img src="/EWP-logo-zwart.png" alt="EWP Logo" className="h-16 object-contain mb-3" style={{ width: 'auto' }} />
+          {useRotterdamContact ? (
+          <div className="text-[11pt] leading-tight text-black">
+            <p className="text-black font-bold">{rotterdamContact.name}</p>
+            <p className="text-black">{rotterdamStreet}</p>
+            <p className="text-black">{rotterdamCity}</p>
+            <p className="text-black">www.ewp-paneelbouw.nl</p>
+            <p className="text-black">info@ewp-paneelbouw.nl</p>
+            <p className="text-black">{rotterdamContact.phone}</p>
+          </div>
+          ) : (
           <div className="text-[11pt] leading-tight text-black">
             <p className="text-black font-bold">EWP Paneelbouw</p>
             <p className="text-black">Gildenstraat 28</p>
@@ -28,6 +48,7 @@ const VerdelerLabel: React.FC<VerdelerLabelProps> = ({ verdeler, projectNumber }
             <p className="text-black">Patrick@ewpmidden.nl</p>
             <p className="text-black">06-27343669</p>
           </div>
+          )}
         </div>
 
         {/* QR Code */}
