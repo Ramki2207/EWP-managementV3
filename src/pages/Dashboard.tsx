@@ -241,7 +241,7 @@ const Dashboard = () => {
       if (currentUser?.username === 'Lysander Koenraadt' ||
           currentUser?.username === 'Patrick Herman' ||
           currentUser?.username === 'Stefano de Weger' ||
-          currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth') {
+          currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth' || currentUser?.username === 'Kevin van Veen') {
         const beforeFilter = filteredData.length;
         filteredData = filteredData.filter((project: any) => {
           if (!isLocationVisible(project.location)) {
@@ -258,7 +258,7 @@ const Dashboard = () => {
       const usesDropdownFilter = currentUser?.username === 'Lysander Koenraadt' ||
                                   currentUser?.username === 'Patrick Herman' ||
                                   currentUser?.username === 'Stefano de Weger' ||
-                                  currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth';
+                                  currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth' || currentUser?.username === 'Kevin van Veen';
 
       if (!usesDropdownFilter && currentUser?.assignedLocations && currentUser.assignedLocations.length > 0) {
         if (currentUser.assignedLocations.length < AVAILABLE_LOCATIONS.length) {
@@ -625,7 +625,7 @@ const Dashboard = () => {
       if (currentUser?.username === 'Lysander Koenraadt' ||
           currentUser?.username === 'Patrick Herman' ||
           currentUser?.username === 'Stefano de Weger' ||
-          currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth') {
+          currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth' || currentUser?.username === 'Kevin van Veen') {
         const beforeFilter = filteredProjects.length;
         filteredProjects = filteredProjects.filter((project: any) => {
           if (!isLocationVisible(project.location)) {
@@ -641,7 +641,7 @@ const Dashboard = () => {
       const usesDropdownFilter2 = currentUser?.username === 'Lysander Koenraadt' ||
                                    currentUser?.username === 'Patrick Herman' ||
                                    currentUser?.username === 'Stefano de Weger' ||
-                                   currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth';
+                                   currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth' || currentUser?.username === 'Kevin van Veen';
 
       if (!usesDropdownFilter2 && currentUser?.assignedLocations && currentUser.assignedLocations.length > 0) {
         // If user doesn't have access to all locations, filter by assigned locations
@@ -791,7 +791,7 @@ const Dashboard = () => {
       const usesDropdownFilter3 = currentUser?.username === 'Lysander Koenraadt' ||
                                    currentUser?.username === 'Patrick Herman' ||
                                    currentUser?.username === 'Stefano de Weger' ||
-                                   currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth';
+                                   currentUser?.username === 'Chris Louwrier' || currentUser?.username === 'Kevin Rombout' || currentUser?.username === 'Sylvia Guth' || currentUser?.username === 'Kevin van Veen';
 
       if (!usesDropdownFilter3 && currentUser?.assignedLocations && currentUser.assignedLocations.length > 0) {
         // If user doesn't have access to all locations, filter by assigned locations
