@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Search, Plus, FolderOpen, Trash2, Upload, Filter, Calendar, X, Archive } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 import { dataService } from '../lib/supabase';
-import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus, canArchiveProjects } from '../types/userRoles';
+import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus, canArchiveProjects, isWorkplaceAccount } from '../types/userRoles';
 import { ProjectLock, projectLockManager } from '../lib/projectLocks';
 import ProjectLockStatus from '../components/ProjectLockStatus';
 import ProjectDeleteConfirmation from '../components/ProjectDeleteConfirmation';
@@ -536,7 +536,7 @@ const Projects = () => {
       // Role-based filtering for Montage users (skip for Annemieke, Sven, and Zouhair)
       if (!isAnnemieke && currentUser?.role === 'montage') {
         // Exception for Sven and Zouhair - can see all projects
-        if (currentUser.username === 'Sven' || currentUser.username === 'Zouhair Taha') {
+        if (currentUser.username === 'Sven' || currentUser.username === 'Zouhair Taha' || isWorkplaceAccount(currentUser.username)) {
           console.log(`🔧 MONTAGE FILTER: Showing project ${project.project_number} to ${currentUser.username} - SPECIAL ACCESS`);
           // Skip the montage filtering - they can see all projects
         } else {

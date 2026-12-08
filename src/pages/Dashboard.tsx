@@ -6,7 +6,7 @@ import { supabase, dataService } from '../lib/supabase';
 import { ProjectLock, projectLockManager } from '../lib/projectLocks';
 import ProjectLockStatus from '../components/ProjectLockStatus';
 import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
-import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus, canArchiveProjects } from '../types/userRoles';
+import { AVAILABLE_LOCATIONS, isTesterProjectManager, getLogistiekVisibleStatuses, testerSeesLateStatus, canArchiveProjects, isWorkplaceAccount } from '../types/userRoles';
 import ProjectLockBanner from '../components/ProjectLockBanner';
 import ProjectDeleteConfirmation from '../components/ProjectDeleteConfirmation';
 import HoursTrafficLight from '../components/HoursTrafficLight';
@@ -135,6 +135,10 @@ const Dashboard = () => {
           if (currentUser.username === 'Mohammed Al Hegazi' && project.project_number === 'PM25-173') {
             console.log(`🔧 DASHBOARD MONTAGE FILTER (loadData): ⭐ FORCING project ${project.project_number} to show for ${currentUser.username} - SPECIAL OVERRIDE`);
             return true;
+          }
+
+          if (isWorkplaceAccount(currentUser.username)) {
+            return hasLocationAccess(project.location, currentUser.assignedLocations, project.project_shared_locations, currentUser.username);
           }
 
           const hasAssignedVerdelers = project.distributors?.some(
@@ -546,7 +550,7 @@ const Dashboard = () => {
       // Role-based filtering for Montage users (must happen BEFORE location filtering)
       if (effectiveRole === 'montage') {
         // Exception for Sven - can see all projects
-        if (currentUser.username === 'Sven') {
+        if (currentUser.username === 'Sven' || isWorkplaceAccount(currentUser.username)) {
           console.log(`🔧 DASHBOARD MONTAGE FILTER (loadProjects): ${currentUser.username} has SPECIAL ACCESS - showing all projects`);
           // Skip the montage filtering - they can see all projects
         } else {

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { FolderOpen, Users, Bell, Upload, LayoutDashboard, CircleUser as UserCircle, HelpCircle, Server, Building, BarChart, Menu, X, Key, Globe, Calendar, Crown, Package, Truck, Wrench, DollarSign, FileText, ClipboardList, Plus, Zap, Archive } from 'lucide-react';
 import { useEnhancedPermissions } from '../hooks/useEnhancedPermissions';
-import { SystemModule, canArchiveProjects } from '../types/userRoles';
+import { SystemModule, canArchiveProjects, isWorkplaceAccount, WORKPLACE_HIDDEN_NAV_PATHS } from '../types/userRoles';
 import { useTabContext } from '../contexts/TabContext';
 import { supabase } from '../lib/supabase';
 import ewpLogo from '../assets/ewp-logo.png';
@@ -197,6 +197,7 @@ const Sidebar = () => {
             const isActive = location.pathname === item.path;
 
             if (!hasModuleAccess(item.module)) return null;
+            if (isWorkplaceAccount(currentUser?.username) && WORKPLACE_HIDDEN_NAV_PATHS.includes(item.path)) return null;
 
             return (
               <div key={item.path} className="group relative flex items-center">
@@ -247,6 +248,7 @@ const Sidebar = () => {
             if (item.adminOnly && currentUser?.role !== 'admin') return null;
             if (item.archiveOnly && !canArchiveProjects(currentUser?.username)) return null;
             if (!hasModuleAccess(item.module)) return null;
+            if (isWorkplaceAccount(currentUser?.username) && WORKPLACE_HIDDEN_NAV_PATHS.includes(item.path)) return null;
 
             return (
               <div key={item.path} className="group relative flex items-center">

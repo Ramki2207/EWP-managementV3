@@ -402,3 +402,10 @@ export const getLogistiekVisibleStatuses = (username?: string): string[] =>
 const PROJECT_ARCHIVE_USERS = ['Kevin Rombout', 'Patrick Herman', 'Stefano de Weger', 'Lysander Koenraadt'];
 export const canArchiveProjects = (username?: string): boolean =>
   !!username && PROJECT_ARCHIVE_USERS.includes(username);
+
+// Shared workshop accounts see every project at their assigned locations instead of only their own assignments
+const WORKPLACE_ACCOUNTS = ['Werkplaats Rotterdam'];
+export const isWorkplaceAccount = (username?: string): boolean =>
+  !!username && WORKPLACE_ACCOUNTS.includes(username);
+
+export const WORKPLACE_HIDDEN_NAV_PATHS = ['/urenstaat-verlof', '/insights'];
