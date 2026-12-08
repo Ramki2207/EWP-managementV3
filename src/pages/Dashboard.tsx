@@ -1129,6 +1129,7 @@ const Dashboard = () => {
                     currentUser?.username === 'Chris Louwrier' ||
                     currentUser?.username === 'Kevin van Veen' ||
                     currentUser?.username === 'Kevin Rombout' ||
+                    currentUser?.username === 'Kees Both' ||
                     currentUser?.username === 'Sylvia Guth') && (
                     <div className="flex items-center gap-3 bg-blue-900/20 px-4 py-2 rounded-lg border border-blue-800/30">
                       <span className="text-sm text-gray-300">
